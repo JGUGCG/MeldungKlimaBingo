@@ -1,0 +1,501 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Meldung, Klima, BINGO!</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Nunito:wght@400;700;800&display=swap'); /* 'Permanent Marker' entfernt, Nunito für alle Texte, extra bold für Überschrift */
+
+        :root {
+            --color-primary: #3f60a0;
+            --color-secondary: #ff914d;
+            --color-accent: #c10c25;
+            --color-text: #4a413a;
+            --color-background: #fdfaf5;
+            --color-card-background: #ffffff;
+            --color-button-text: #ffffff;
+            --color-button-hover: #b00b1e;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Nunito', sans-serif;
+            background-color: var(--color-background);
+            color: var(--color-text);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 600px;
+            text-align: center;
+            background-color: var(--color-card-background);
+            border-radius: 20px;
+            padding: 40px 25px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.05);
+            position: relative;
+        }
+
+        h1 {
+            font-family: 'Nunito', sans-serif; /* Wieder Nunito für bessere Lesbarkeit */
+            color: var(--color-primary);
+            font-size: clamp(2rem, 6vw, 3rem);
+            margin-bottom: 30px;
+            font-weight: 800; /* Extra bold für Prominenz */
+            position: relative;
+            display: inline-block;
+        }
+        
+        h1 .stars { /* Klasse von 'heart' zu 'stars' geändert */
+            color: var(--color-accent);
+            font-size: 0.6em; /* Etwas kleiner für dezente Sterne */
+            position: absolute;
+            top: -10px;
+            right: -25px; /* Position angepasst */
+            transform: rotate(5deg); /* Leichte Rotation */
+            white-space: nowrap; /* Sterne bleiben zusammen */
+        }
+        
+        h1 .stars .fa-star {
+            margin-left: 2px; /* Abstand zwischen den Sternen */
+        }
+
+        .generator-box {
+            background-color: var(--color-secondary);
+            border-radius: 25px;
+            padding: 30px;
+            min-height: 150px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            font-size: clamp(1.1rem, 3vw, 1.5rem);
+            font-weight: 400;
+            line-height: 1.4;
+            color: var(--color-text);
+            margin-bottom: 25px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        .buttons-container {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .button {
+            padding: 15px 25px;
+            font-size: 1rem;
+            font-weight: 700;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            transition: all 0.2s ease-in-out;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+        }
+
+        .button:active {
+            transform: translateY(2px);
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.2);
+        }
+
+        #generateButton, #copyButton {
+            background-color: var(--color-accent);
+            color: var(--color-button-text);
+        }
+
+        #generateButton:hover, #copyButton:hover {
+            background-color: var(--color-button-hover);
+            transform: translateY(-2px);
+        }
+
+        #copyButton i {
+            margin-right: 8px;
+        }
+        
+        @media (min-width: 480px) {
+            .buttons-container {
+                flex-direction: row;
+                justify-content: center;
+            }
+
+            .button {
+                flex-grow: 1;
+                max-width: 250px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>Meldung, Klima, BINGO! <span class="stars"><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i></span></h1>
+    <div class="generator-box" id="headlineBox">
+        <span id="headlineText">Drück auf den Knopf, um eine Meldung auszulösen.</span>
+    </div>
+    <div class="buttons-container">
+        <button class="button" id="generateButton">Neue Meldung!</button>
+        <button class="button" id="copyButton"><i class="far fa-copy"></i>Kopieren</button>
+    </div>
+</div>
+
+<script>
+    const headlines = [
+        "OB Nino Haase eröffnet neue archäologische Ausstellung im Landesmuseum",
+        "Streit um Radwege: CDU kritisiert Grüne im Mainzer Stadtrat",
+        "Mainzelbahn bleibt wegen Gleisarbeiten drei Tage gesperrt",
+        "Nino Haase: „Mainz braucht mehr Tempo beim Wohnungsbau“",
+        "Karnevalsvereine bereiten sich auf die Kampagne 2026 vor",
+        "Große Nachfrage nach Tickets für „Mainz bleibt Mainz“",
+        "Baustelle am Alicenplatz sorgt erneut für Staus",
+        "Uni Mainz erhält Millionenförderung für Krebsforschung",
+        "SWR zieht positive Bilanz zum Sommerfestival auf dem Lerchenberg",
+        "Mainzer Altstadt: Neue Eisdiele eröffnet am Leichhof",
+        "Unfall am Kaiser-Wilhelm-Ring: Zwei Verletzte",
+        "Debatte um Nachtbusse: Studierende fordern dichtere Takte",
+        "Gutenberg-Museum bleibt länger geschlossen als geplant",
+        "Neue Pläne für das Areal am Zollhafen vorgestellt",
+        "Mainz 05 testet gegen Darmstadt 98 im Bruchwegstadion",
+        "Jürgen Klopp zu Gast bei Familie in Mainz",
+        "Sommerhitze: Rheinstrand in Mainz überfüllt",
+        "Diskussion um Alkoholverbot am Schillerplatz",
+        "Rekordbesuch beim Weinmarkt im Stadtpark",
+        "Polizei zieht betrunkene E-Scooter-Fahrer aus dem Verkehr",
+        "Stadt Mainz will mehr Bäume gegen Hitze pflanzen",
+        "Bürgerinitiative fordert Tempolimit auf der Rheinallee",
+        "Mainzer Kultursommer begeistert mit Straßentheater",
+        "Nino Haase radelt zur Arbeit – und setzt Zeichen für Klimaschutz",
+        "Konzert von Mark Forster am Volkspark schnell ausverkauft",
+        "Diskussion: Braucht Mainz eine Seilbahn über den Rhein?",
+        "Weinprobe im Landtag: Abgeordnete testen Rheinhessen-Weine",
+        "Neue Graffiti an der Zitadelle sorgen für Diskussion",
+        "Mainzer Feuerwehr rettet Katze von Balkon",
+        "Streit um Wohnungsbau in Bretzenheim geht weiter",
+        "Marktfrühstück kehrt mit mehr Ständen zurück",
+        "Überraschung: Karl Lauterbach besucht Uni-Klinik Mainz",
+        "Zollhafen: Luxusyachten sorgen für Diskussionen",
+        "Flixtrain hält künftig auch in Mainz",
+        "Mainz 05 verpflichtet Nachwuchstalent aus Frankreich",
+        "Bürger ärgern sich über Schlaglöcher in der Mombacher Straße",
+        "Neue Kita in Hechtsheim eröffnet",
+        "Rheingoldhalle: Sanierung kostet mehr als geplant",
+        "Jugend forscht: Mainzer Schülerin gewinnt Landespreis",
+        "Diskussion um den Wochenmarkt am Domplatz",
+        "Nino Haase will Mainz zur „essbaren Stadt“ machen",
+        "Betrunkener Tourist schläft auf Fastnachtsbrunnen",
+        "Mainzer Johannisnacht lockt Hunderttausende",
+        "Debatte um Parkgebühren in der Innenstadt",
+        "Radler fährt in Straßenbahn-Gleis – leichter verletzt",
+        "Mainz bekommt neue Fahrradbrücke über die Binger Straße",
+        "Mainzer Polizei warnt vor Trickbetrügern am Telefon",
+        "Neue Boule-Bahn in der Neustadt eröffnet",
+        "Mainz 05: Fans fordern Rückkehr der Bruchweg-Boy-Hymne",
+        "Stadtbibliothek erweitert digitale Angebote",
+        "Mainzer Zoo plant neue Anlage für Erdmännchen",
+        "Verkehrsunfall am Gautor sorgt für Sperrungen",
+        "Ebersheim feiert 1250 Jahre Ortsgeschichte",
+        "Bürgerprotest gegen Fluglärm am Lerchenberg",
+        "Oppenheimer Weinfest lockt auch viele Mainzer",
+        "Mainzer Fastnachtsmuseum eröffnet neue Dauerausstellung",
+        "Jugendclub in der Neustadt kämpft ums Überleben",
+        "Mainz 05: Bo Svensson bleibt Trainer bis 2027",
+        "Schiersteinbrücke erneut voll gesperrt",
+        "Nino Haase kündigt mehr Radabstellplätze am Hauptbahnhof an",
+        "Bürger befürchten Gentrifizierung am Zollhafen",
+        "Sommernachtskino im Schlossinnenhof beginnt",
+        "Mainzer Rosenmontagszug: Neue Sicherheitsauflagen",
+        "Domorgel begeistert Besucher aus aller Welt",
+        "Mainzer Ärztin entwickelt neue OP-Methode",
+        "Polizei stoppt Autofahrer mit 3 Promille in Finthen",
+        "Diskussion: Soll der Karneval umweltfreundlicher werden?",
+        "Uni Mainz: Professor erhält Leibniz-Preis",
+        "Rheinufer soll autofrei werden – hitzige Debatte im Stadtrat",
+        "Mainzer Spundekäs-Wettbewerb geht in die nächste Runde",
+        "Nino Haase trifft Kanzler Scholz im Rathaus",
+        "Fastnachtsbrunnen wird aufwendig restauriert",
+        "Besucherrekord im Mainzer Weihnachtsmarkt erwartet",
+        "Streit um Sperrstunde in der Altstadt eskaliert",
+        "Mainzer Schüler erfinden energiesparende Drohne",
+        "Radfahrer-Demo auf der Kaiserstraße legt Verkehr lahm",
+        "Stadt Mainz kauft Grundstück am Hartenberg",
+        "Diskussion um Tempo 30 in der Rheinstraße",
+        "Mainzer Student gewinnt TV-Quizshow",
+        "OB Nino Haase serviert Spundekäs beim Stadtfest",
+        "Nächtliche Rheinschwimmer sorgen für Polizeieinsatz",
+        "Mainz 05: Neue Trikots stoßen auf gemischte Reaktionen",
+        "Rekordernte bei den Mainzer Winzern erwartet",
+        "Straßenfest in der Neustadt feiert Vielfalt",
+        "Rheingoldhalle: Architekt verteidigt Kostensteigerung",
+        "Hunderttausende feiern friedlich bei „Summer in the City“",
+        "Mainzer Polizei trainiert Einsatz mit Bodycams",
+        "Bürgerinitiative fordert mehr Stadtteilfeste",
+        "Mainz 05-Fans singen Jürgen-Klopp-Lieder vorm Dom",
+        "Scherzbold stellt Pylone auf Fastnachtsbrunnen",
+        "OB Haase fährt mit Fahrrad durch Mainzer Drive-in",
+        "Bischof Kohlgraf segnet neue Kita in Gonsenheim",
+        "Mainzer Innenstadt soll mehr Schattenplätze bekommen",
+        "Feuerwehreinsatz in Boppstraße: Angebranntes Essen",
+        "Mainzer Theater startet Saison mit Shakespeare",
+        "Diskussion um Eintrittspreise im Stadtpark",
+        "Polizei schnappt Graffiti-Sprayer in der Neustadt",
+        "Mainz 05: Fans hoffen auf Rückkehr von André Schürrle als Funktionär",
+        "Mainzer Weinkönigin gekürt",
+        "Tourist fragt am Schillerplatz nach Gutenberg-Statue",
+        "Ministerpräsidentin Malu Dreyer verabschiedet sich von der Politik",
+        "Land investiert Rekordsumme in den Hochwasserschutz",
+        "Lauterbach warnt vor neuer Grippewelle im Herbst",
+        "Kanzler Scholz: „Wir müssen Tempo bei der Energiewende machen“",
+        "Mehr Windräder im Hunsrück geplant",
+        "Deutsche Bahn kündigt ICE-Verbindung von Berlin nach Trier an",
+        "Mainz und Koblenz wollen gemeinsam für Kulturhauptstadt kandidieren",
+        "AfD-Parteitag in Bingen sorgt für Proteste",
+        "Rekordmenge an Wein ins Ausland exportiert",
+        "Überschuss bei Solarstromproduktion erzielt",
+        "Stromnetzbetreiber warnen vor Engpässen im Winter",
+        "Bundespräsident Steinmeier besucht KZ-Gedenkstätte Osthofen",
+        "Mehr Azubis in Pflegeberufen gemeldet",
+        "Pilotprojekt zur Cannabis-Legalisierung startet",
+        "Bundesgartenschau in Koblenz zieht Millionen Besucher an",
+        "Bund fördert Digitalisierungsprojekte an Schulen mit Milliardenpaket",
+        "Trierer Bischof kritisiert Kirchenpolitik des Vatikans",
+        "Nationalteam gewinnt Basketball-WM – Jubel auch in Mainz",
+        "Bundeswehr eröffnet neues Ausbildungszentrum in Idar-Oberstein",
+        "Streit um Mittelrheinbrücke: Bau verzögert sich erneut",
+        "Neue Förderrichtlinien für Winzer vorgestellt",
+        "Bundesregierung stellt Wasserstoff-Strategie vor",
+        "Eifel-Zoo meldet Geburt seltener Tigerbabys",
+        "Bundesrat stimmt über Tempolimit ab",
+        "Autofahrer klagen über Schlaglöcher auf Landstraßen",
+        "Klimaziele knapp erreicht",
+        "Tourismus boomt dank Mosel und Rhein",
+        "Regierung plant Steuererleichterungen für Familien",
+        "Modellversuch zur 4-Tage-Woche im öffentlichen Dienst",
+        "Scholz: „Wir müssen unsere Demokratie verteidigen“",
+        "Polizei sprengt Rocker-Bande in Ludwigshafen",
+        "Mehr Geld für ländliche Krankenhäuser gefordert",
+        "Bürgerrat zur Zukunft der Demokratie beschlossen",
+        "Mehr Menschen fahren wieder Bus und Bahn",
+        "Bundestag debattiert über Wahlalter 16",
+        "BASF meldet Gewinneinbruch",
+        "Debatte über Abschaffung der Kirchensteuer nimmt Fahrt auf",
+        "Karl-Marx-Haus in Trier lockt Rekordzahlen an Besuchern",
+        "Fachkräfte-Einwanderungsgesetz beschlossen",
+        "Mehr Polizeipräsenz auf Weinfesten angekündigt",
+        "Trend geht zu regionalen Produkten",
+        "Nato-Rüstungsziel erneut verfehlt",
+        "Land feiert 75-jähriges Bestehen",
+        "Bahnstreik legt Zugverkehr bundesweit lahm",
+        "Strengere Regeln gegen Flächenfraß beschlossen",
+        "Kanzler besucht Hochwassergebiet an der Ahr",
+        "„Urlaub daheim“-Kampagne gestartet",
+        "Bund plant mehr Geld für Kitas und Schulen",
+        "Rekordernte bei Riesling erwartet",
+        "Digitales Bürgergeld wird getestet",
+        "Koblenzer Weihnachtsmarkt lockt mit neuer Eisbahn",
+        "Eurovision Song Contest geht an Deutschland – Jubel in Berlin",
+        "Modellprojekt für autonomes Fahren im Hunsrück gestartet",
+        "Solarpflicht für Neubauten im Bundesrat diskutiert",
+        "Mehr Blitzer sollen Verkehrssicherheit erhöhen",
+        "Steuer auf Plastikverpackungen geplant",
+        "Trierer Dom feiert 1800-jähriges Jubiläum",
+        "Ausbau der Geothermie beschlossen",
+        "Weltrekord beim Windkraft-Ausbau erzielt",
+        "Mehr Frauen in kommunalen Spitzenämtern",
+        "Polizei stoppt Geisterfahrer auf der A61",
+        "Bewerbung für Olympische Spiele 2040 angekündigt",
+        "Kritik an langsamer Digitalisierung des Bundes",
+        "Bundestag beschließt Bürgerversicherung",
+        "Radwegenetz wird ausgebaut",
+        "Ausbau von Wasserstofftankstellen gestartet",
+        "Winzer klagen über Spätfrost",
+        "Debatte um Vier-Tage-Woche nimmt Fahrt auf",
+        "Energiesparaufruf für den Winter veröffentlicht",
+        "Bundestag beschließt Wahlrechtsreform",
+        "Mehr Geld für Jugendzentren",
+        "Offensive gegen Kinderarmut angekündigt",
+        "Proteste gegen Fluglärm nehmen zu",
+        "Bundespräsident besucht Deutsches Weininstitut in Bodenheim",
+        "Digitale Gesundheitskarte im Modellversuch",
+        "Unternehmen investieren mehr in Künstliche Intelligenz",
+        "Feuerwehr übt Katastropheneinsatz in der Eifel",
+        "Bürgerdialog zum Thema Migration angekündigt",
+        "Stau-Rekord am Pfingstwochenende",
+        "Bundestag diskutiert über Pflichtdienste für junge Menschen",
+        "Bio-Landwirtschaft verzeichnet Zuwachs",
+        "Umweltamt warnt vor Trockenheit im Sommer",
+        "Nachtzüge sollen Tourismus stärken",
+        "Kanzleramt öffnet erstmals für 24-Stunden-Führung",
+        "100 neue Grundschulen sollen saniert werden",
+        "Bundesrat stimmt für mehr Geld für die Bahn",
+        "Winzer erfinden alkoholfreien Spundekäs-Wein",
+        "Kanzler Scholz verwechselt Redetext im Bundestag",
+        "Kuh entwischt – Polizei jagt sie durchs Dorf",
+        "Milliarden für Klimaforschung bereitgestellt",
+        "Neue Moselbrücke eingeweiht",
+        "Bundestag beschließt Abschaffung der Praxisgebühr",
+        "Bischof segnet neue Rheinbrücke",
+        "Wärmepumpen sollen stärker gefördert werden",
+        "Student erfindet Bierdeckel mit WLAN",
+        "Diskussion über Abschaffung des Bargelds",
+        "Jugendlicher Klima-Rat in Speyer gegründet",
+        "Autofahrer klagen über hohe Spritpreise",
+        "Tourist verirrt sich mit Schlauchboot auf der Mosel",
+        "Weihnachtsbaum am Brandenburger Tor kippt im Sturm um",
+        "EU-Parlament beschließt strengere Klimaziele bis 2040",
+        "Macron fordert mehr gemeinsame Verteidigungsprojekte in Europa",
+        "Russland kündigt neue Gaslieferungen nach Asien an",
+        "NATO startet Großmanöver im Baltikum",
+        "Spanien erlebt schwerste Dürre seit 50 Jahren",
+        "UNO warnt vor wachsender Lebensmittelknappheit in Afrika",
+        "Papst Franziskus ruft zu mehr Solidarität mit Flüchtlingen auf",
+        "EU-Kommission verhängt Rekordstrafe gegen US-Techkonzern",
+        "Großbritannien streitet über Rückkehr in den EU-Binnenmarkt",
+        "Italien: Touristenmassen sorgen in Venedig für Proteste",
+        "Schweiz stimmt über Vier-Tage-Woche ab",
+        "Weltbank stellt Milliardenpaket für den Klimaschutz bereit",
+        "Türkei blockiert erneut NATO-Beitritt von Schweden",
+        "China testet neuartigen Hochgeschwindigkeitszug",
+        "Griechenland meldet Rekordzahlen im Tourismus",
+        "Ukraine-Konferenz in Brüssel endet ohne Einigung",
+        "Australien baut größtes Solarkraftwerk der Welt",
+        "Polen verschärft Grenzkontrollen zu Belarus",
+        "Neue EU-Richtlinie soll Verpackungsmüll drastisch reduzieren",
+        "Indien startet erfolgreich eine neue Mondmission",
+        "Brasilien meldet Fortschritte beim Schutz des Regenwaldes",
+        "EU diskutiert über gemeinsame Digitalwährung",
+        "Japan: Rekordzahl an Senioren über 100 Jahre",
+        "Irland verzeichnet starkes Wirtschaftswachstum",
+        "Südafrika richtet Fußball-Afrikameisterschaft aus",
+        "UN-Sicherheitsrat uneins über Waffenruhe im Nahen Osten",
+        "Dänemark will Öl- und Gasförderung in der Nordsee beenden",
+        "Island erlebt stärksten Vulkanausbruch seit Jahrzehnten",
+        "EU beschließt strengeres Lieferkettengesetz",
+        "Kanada führt landesweites Tempolimit ein",
+        "Nigeria meldet Durchbruch bei Malaria-Impfstoff",
+        "Finnland testet bedingungsloses Grundeinkommen erneut",
+        "Chile stimmt über neue Verfassung ab",
+        "Russland und China starten gemeinsames Raumfahrtprogramm",
+        "EU-weit mehr Strom aus Windkraft als aus Kohle",
+        "New York verbietet Einwegplastik in Restaurants",
+        "Schweiz meldet Rekordumsätze bei Schokolade-Exporten",
+        "EU setzt milliardenschweren Fonds für Katastrophenhilfe auf",
+        "Australien erlässt Gesetz gegen Desinformation im Netz",
+        "Portugal fordert mehr Hilfe gegen Waldbrände",
+        "Japan eröffnet weltweit größtes Aquarium",
+        "Frankreich will Rentenalter erneut anheben",
+        "Ägypten investiert in Ausbau des Suezkanals",
+        "Indien startet landesweite Kampagne gegen Luftverschmutzung",
+        "EU-Minister beraten über Aufnahme weiterer Beitrittskandidaten",
+        "USA und China einigen sich auf Handelsabkommen",
+        "Weltweite Studie zeigt sinkenden Fleischkonsum",
+        "Schweden meldet Rückgang bei Dieselautos",
+        "Brasilien gewinnt Fußball-WM der Frauen",
+        "Österreich führt kostenlose Öffis für Schüler ein",
+        "UNO ruft globalen Hunger-Notstand aus",
+        "Luxemburg will 100 Prozent erneuerbare Energien bis 2035",
+        "Südamerika gründet neuen Wirtschaftsblock",
+        "Türkei baut zweite Bosporus-Brücke",
+        "Mexiko setzt auf mehr Solarenergie im Norden",
+        "Niederlande testen Tempo 30 in allen Städten",
+        "Israel meldet neue Funde bei archäologischen Grabungen",
+        "EU beschließt milliardenschweres Investitionspaket für Afrika",
+        "Russland testet Hyperschallrakete",
+        "Südkorea eröffnet Forschungszentrum für KI",
+        "Norwegen verzeichnet Rekordexporte von Lachs",
+        "China baut größte Offshore-Windfarm der Welt",
+        "Vatikan kündigt Synode zu Frauenrechten an",
+        "Australien verbietet Einfuhr von Einweg-E-Zigaretten",
+        "Ukraine erhält neue Hilfspakete aus der EU",
+        "Weltweite Proteste gegen steigende Lebensmittelpreise",
+        "Polen will neue Hochgeschwindigkeitsstrecke bauen",
+        "Griechenland fordert Schuldenerleichterungen",
+        "Indien knackt 1,5-Milliarden-Einwohner-Marke",
+        "Großbritannien erlaubt ersten Flugplatz für E-Flugzeuge",
+        "Russland verhängt Importstopp für europäische Waren",
+        "Frankreich feiert 100 Jahre Louvre-Erweiterung",
+        "Spanien setzt Rekord bei Solarstromproduktion",
+        "EU erwägt Sanktionen gegen globalen Ölkonzern",
+        "Kanada eröffnet neues Nationalparkgebiet",
+        "Japan stellt humanoiden Roboter als Altenpfleger vor",
+        "Türkei testet eigenes Elektroauto",
+        "Italien senkt Steuern für Familienunternehmen",
+        "UNO kritisiert unzureichende Klimaziele der G20-Staaten",
+        "China meldet Durchbruch bei Quantencomputer",
+        "Portugal feiert Rekordjahr im Weinexport",
+        "Griechenland gewinnt Eurovision Song Contest",
+        "Finnland eröffnet weltweit längsten Fahrradtunnel",
+        "Brasilien stoppt Abholzung im Amazonas vorübergehend",
+        "Frankreich verbietet Kurzstreckenflüge unter 2,5 Stunden",
+        "Russland verstärkt Präsenz in der Arktis",
+        "Schweden baut erstes unterirdisches Rechenzentrum",
+        "Südafrika startet Impfprogramm gegen HIV",
+        "Italien beschließt Pflichtquote für Frauen in Führungspositionen",
+        "Japan richtet Olympische Winterspiele 2038 aus",
+        "Türkei eröffnet neues Mega-Flughafenterminal in Istanbul",
+        "Spanien plant Maut für Autobahnen",
+        "Australien verbietet Einweg-Kaffeebecher",
+        "Polen meldet Rekordernte bei Äpfeln",
+        "Kanada testet neues E-Voting-System",
+        "Niederlande rufen Klimanotstand aus",
+        "Indien präsentiert superschnellen Impfstoff gegen Grippe",
+        "Norwegen baut Unterwasserrestaurant der Superlative",
+        "UN plant weltweiten „Tag der Flüsse“",
+        "Italienischer Dom stürzt nach Erdbeben teilweise ein"
+    ];
+
+    const headlineBox = document.getElementById('headlineBox');
+    const headlineText = document.getElementById('headlineText');
+    const generateButton = document.getElementById('generateButton');
+    const copyButton = document.getElementById('copyButton');
+    
+    let lastIndex = -1;
+
+    function generateHeadline() {
+        let newIndex;
+        do {
+            newIndex = Math.floor(Math.random() * headlines.length);
+        } while (newIndex === lastIndex);
+        lastIndex = newIndex;
+        return headlines[newIndex];
+    }
+    
+    function setHeadline() {
+        const headline = generateHeadline();
+        headlineText.textContent = headline;
+    }
+
+    generateButton.addEventListener('click', () => {
+        setHeadline();
+    });
+
+    copyButton.addEventListener('click', () => {
+        const textToCopy = headlineText.textContent;
+        navigator.clipboard.writeText(textToCopy).then(() => {
+            const originalText = copyButton.innerHTML;
+            copyButton.innerHTML = "<i class='fas fa-check'></i> Kopiert!";
+            setTimeout(() => {
+                copyButton.innerHTML = originalText;
+            }, 1500);
+        }).catch(err => {
+            console.error('Failed to copy text: ', err);
+            alert('Konnte Text nicht kopieren. Bitte manuell kopieren.');
+        });
+    });
+
+</script>
+
+</body>
+</html>
